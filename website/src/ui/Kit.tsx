@@ -1,10 +1,22 @@
 import { useState } from "react";
-import { COURSES, KIT_BUILT, KIT_BYTES, REPO_URL, SHOW_DOWNLOADS, assetUrl, nextSession, sessionOf, size, whenText, type Course, type Prelim, type Station } from "../lib/content";
+import { COURSES, type FileEntry, KIT_BUILT, KIT_BYTES, REPO_URL, SHOW_DOWNLOADS, assetUrl, nextSession, sessionOf, size, whenText, type Course, type Prelim, type Station } from "../lib/content";
 import { enterDive } from "../lib/dive";
 import { clearLog, useLog } from "../lib/log";
 import { Icon } from "./Icon";
 import { Html } from "./Station";
 import { CoursePractice, PracticeLinks } from "./Extras";
+
+/** The live-workshop deck for a session or the prelim, when it is released. */
+function SlidesLink({ f, name, compact }: { f: FileEntry | null; name: string; compact: boolean }) {
+  if (!f) return null;
+  return (
+    <a className="dl-a" href={assetUrl(f.path)} download={name} title={`Workshop slides (.pptx) · SHA-256 ${f.sha256}`}>
+      <Icon name="slides" size={18} />
+      <Label long="Slides" short="Slides" compact={compact} />
+      <span className="sz">{size(f.bytes)}</span>
+    </a>
+  );
+}
 
 const Label = ({ long, short, compact }: { long: string; short: string; compact: boolean }) =>
   compact ? <span>{short}</span> : <><span className="l-long">{long}</span><span className="l-short">{short}</span></>;
@@ -12,7 +24,7 @@ const Label = ({ long, short, compact }: { long: string; short: string; compact:
 /** The three ways into one session: download, read, run. Full labels shorten on a phone. */
 export function Downloads({ st, compact = false }: { st: Station; compact?: boolean }) {
   const files = st.files;
-  if (!files) return null;
+  if (!files) return st.slides ? <div className={`dl${compact ? " dl-compact" : ""}`}><SlidesLink f={st.slides} name={st.notebook.replace(/\.ipynb$/, ".pptx")} compact={compact} /></div> : null;
   return (
     <div className={`dl${compact ? " dl-compact" : ""}`}>
       <a className="dl-a dl-main" href={assetUrl(files.ipynb.path)} download={st.notebook} title={`SHA-256 ${files.ipynb.sha256}`}>
@@ -30,6 +42,7 @@ export function Downloads({ st, compact = false }: { st: Station; compact?: bool
           <Label long="Open in Colab" short="Colab" compact={compact} />
         </a>
       )}
+      <SlidesLink f={st.slides} name={st.notebook.replace(/\.ipynb$/, ".pptx")} compact={compact} />
     </div>
   );
 }
@@ -40,7 +53,7 @@ function SessionRow({ st, seen, pinged }: { st: Station; seen: boolean; pinged: 
   const id = `row-${st.id}`;
   const when = sessionOf(st.id), isNext = !!when && nextSession()?.station === st.id;
   return (
-    <li className="srow" data-route={st.course} data-nodl={st.files || st.practice.exercise || st.practice.solutions ? undefined : ""} data-open={open ? "" : undefined}>
+    <li className="srow" data-route={st.course} data-nodl={st.files || st.slides || st.practice.exercise || st.practice.solutions ? undefined : ""} data-open={open ? "" : undefined}>
       <button type="button" className="srow-t" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="code-link">{st.code}</span>
         <span className="nm">
@@ -72,20 +85,23 @@ function PrelimRow({ p, course }: { p: Prelim; course: Course }) {
   const files = p.files;
   const id = `row-prelim-${course.id}`;
   return (
-    <li className="srow srow-prelim" data-route={course.id} data-nodl={files ? undefined : ""} data-open={open ? "" : undefined}>
+    <li className="srow srow-prelim" data-route={course.id} data-nodl={files || p.slides ? undefined : ""} data-open={open ? "" : undefined}>
       <button type="button" className="srow-t" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="code-link">PRE</span>
         <span className="nm">{p.title}</span>
         <span className="fog meta">{p.minutes} min · optional</span>
         <Icon name={open ? "minus" : "plus"} size={16} />
       </button>
-      {files && (
+      {(files || p.slides) && (
         <div className="dl dl-compact">
+          {files && <>
           <a className="dl-a dl-main" href={assetUrl(files.ipynb.path)} download={p.notebook} title={`SHA-256 ${files.ipynb.sha256}`}>
             <Icon name="notebook" size={18} /><span>.ipynb</span><span className="sz">{size(files.ipynb.bytes)}</span>
           </a>
           <a className="dl-a" href={assetUrl(files.html.path)} target="_blank" rel="noopener"><Icon name="render" size={18} /><span>Read</span></a>
           <a className="dl-a" href={p.colab} target="_blank" rel="noopener"><Icon name="cloud" size={18} /><span>Colab</span></a>
+          </>}
+          <SlidesLink f={p.slides} name={p.notebook.replace(/\.ipynb$/, ".pptx")} compact />
         </div>
       )}
       {open && (

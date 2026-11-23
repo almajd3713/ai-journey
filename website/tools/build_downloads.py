@@ -6,6 +6,7 @@ For each course it writes, under public/kit/<course>/:
   <course>.zip          all notebooks + README, CHANGES, requirements (and the advanced
                         course's shared files and data/)
   requirements.txt
+  slides/<name>.pptx    the live-workshop decks switched on under 'slides'
   figures/<id>.png      the course's figures, when <course>/site/figures.json exists (the
                         course enhancement plan); the dive shows a session's ★ figures
 and public/kit/manifest.json (sizes and SHA-256), copied to content/kit.json for the build.
@@ -107,6 +108,29 @@ def build_practice(cid, c, t, src, out):
     return got
 
 
+def build_slides(cid, t, src, out):
+    """The workshop decks switched on under 'slides': the .pptx with the same name as its notebook."""
+    got = {}
+    for key, on in t.get("slides", {}).items():
+        if on is not True:
+            continue
+        if key == "before_you_start":
+            nb = src / PRELIM
+        else:
+            hits = [p for p in src.glob("session_*.ipynb") if f"{cid}-{int(p.name.split('_')[1]):02d}" == key]
+            if not hits:
+                sys.exit(f"downloads.json releases slides for {key}, which is not a session")
+            nb = hits[0]
+        deck = nb.with_suffix(".pptx")
+        if not deck.is_file():
+            sys.exit(f"downloads.json releases slides for {key}, but {deck} does not exist")
+        dst = out / "slides" / deck.name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(deck, dst)
+        got[key] = entry(dst)
+    return got
+
+
 def entry(path):
     data = path.read_bytes()
     return {"path": path.relative_to(SITE / "public").as_posix(), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
@@ -176,6 +200,7 @@ def main():
         manifest["courses"][cid] = {
             "practice": practice,
             "prelim": prelim,
+            "slides": build_slides(cid, t, src, out),
             "zip": entry(zpath) if t["zip"] else None,
             "requirements": entry(out / "requirements.txt") if notebooks else None,
             "sessions": sessions,

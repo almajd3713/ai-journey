@@ -6,8 +6,8 @@ import type { Terrain } from "../lib/terrain";
 import { Icon } from "./Icon";
 
 const fileCount =
-  STATIONS.reduce((n, s) => n + (s.files ? 2 : 0) + (s.practice.exercise ? 1 : 0) + (s.practice.solutions ? 1 : 0), 0) +
-  COURSES.reduce((n, c) => n + (c.zip ? 1 : 0) + (c.requirements ? 1 : 0) + Object.values(c.extras).filter(Boolean).length, 0);
+  STATIONS.reduce((n, s) => n + (s.files ? 2 : 0) + (s.slides ? 1 : 0) + (s.practice.exercise ? 1 : 0) + (s.practice.solutions ? 1 : 0), 0) +
+  COURSES.reduce((n, c) => n + (c.zip ? 1 : 0) + (c.requirements ? 1 : 0) + (c.prelim?.files ? 2 : 0) + (c.prelim?.slides ? 1 : 0) + Object.values(c.extras).filter(Boolean).length, 0);
 
 export function Hero({ T, learner }: { T: Terrain | null; learner?: ReactNode }) {
   const start = T ? T.meta.trueLoss[0] : null;

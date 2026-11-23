@@ -25,6 +25,7 @@ ICONS = {
     "render":   '<path d="M3 5h18v14H3zM3 9h18"/><path d="M7 13h6M7 16h4"/>',
     "cloud":    '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.6 9.3 4.6 4.6 0 0 0 7 18.5z"/><path d="M11 12.3v4.4l3.6-2.2z"/>',
     "zip":      '<path d="M5 3h14v18H5zM12 3v2M12 7v2M12 11v2"/><path d="M10.5 14.5h3v3h-3z"/>',
+    "slides":   '<path d="M3 4h18M4.5 4v11h15V4M12 15v2.5M8.5 21l3.5-3.5 3.5 3.5"/><path d="M8 11.5l3-3 2.5 2.5L17 7.5"/>',
     "arrow-ne": '<path d="M7 17 17 7M9 7h8v8"/>',
     "arrow-r":  '<path d="M4 12h15M13 6l6 6-6 6"/>',
     "theme":    '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',

@@ -68,6 +68,8 @@ export interface Station {
   currents: { to: string; label: string }[];
   /** present only while the session is released in content/downloads.json */
   files: { ipynb: FileEntry; html: FileEntry } | null;
+  /** the live-workshop deck, when released under 'slides' in content/downloads.json */
+  slides: FileEntry | null;
   practice: Practice;
   pauses: Pause[];
   warmups: Warmup[];
@@ -99,6 +101,7 @@ export interface Prelim {
   notebook: string;
   /** present only while 'before_you_start' is switched on in content/downloads.json */
   files: { ipynb: FileEntry; html: FileEntry } | null;
+  slides: FileEntry | null;
   colab: string;
   github: string;
 }
@@ -148,7 +151,7 @@ type RawMarker = {
   ping: { pause: number; q?: string; choices: string[]; answer: number; echo: string; src: string };
 };
 
-type RawPrelim = Omit<Prelim, "files" | "colab" | "github"> & { bytes: number };
+type RawPrelim = Omit<Prelim, "files" | "slides" | "colab" | "github"> & { bytes: number };
 const raw: Record<CourseId, { title: string; subtitle: string; code: string; dir: string; sessions: RawSession[]; prelim?: RawPrelim }> = {
   basic: { ...basic, dir: site.courseDirs.basic },
   advanced: { ...(advanced as unknown as typeof basic), dir: site.courseDirs.advanced },
@@ -171,6 +174,7 @@ export const COURSES: Course[] = (["basic", "advanced"] as CourseId[]).map((cid)
   const k = kit.courses[cid];
   const kp = (k as unknown as { practice?: PracticeManifest }).practice ?? {};
   const kpre = (k as unknown as { prelim?: { ipynb: FileEntry; html: FileEntry } | null }).prelim ?? null;
+  const ksl = (k as unknown as { slides?: Record<string, FileEntry> }).slides ?? {};
   const stations = c.sessions.map((s): Station => {
     const m = (markers.stations as Record<string, RawMarker>)[s.id];
     const pause = s.pauses[m.ping.pause];
@@ -197,6 +201,7 @@ export const COURSES: Course[] = (["basic", "advanced"] as CourseId[]).map((cid)
       ping: { q: m.ping.q ?? pause.q, choices: m.ping.choices, answer: m.ping.answer, echo: m.ping.echo, src: m.ping.src, section: pause?.section ?? null },
       currents,
       files,
+      slides: ksl[s.id] ?? null,
       practice: { exercise: kp.exercises?.[s.id] ?? null, solutions: kp.solutions?.[s.id] ?? null },
       pauses: (extras.pauses as Record<string, Pause[]>)[s.code] ?? [],
       warmups: (extras.warmups as Record<string, Warmup[]>)[s.code] ?? [],
@@ -217,7 +222,7 @@ export const COURSES: Course[] = (["basic", "advanced"] as CourseId[]).map((cid)
     stations,
     prelim: c.prelim
       ? { title: c.prelim.title, summary: c.prelim.summary, outcomes: c.prelim.outcomes, minutes: c.prelim.minutes, notebook: c.prelim.notebook,
-          files: kpre, colab: colab(c.dir, c.prelim.notebook), github: blob(c.dir, c.prelim.notebook) }
+          files: kpre, slides: ksl.before_you_start ?? null, colab: colab(c.dir, c.prelim.notebook), github: blob(c.dir, c.prelim.notebook) }
       : null,
     zip: (k.zip ?? null) as FileEntry | null,
     requirements: (k.requirements ?? null) as FileEntry | null,
@@ -232,12 +237,12 @@ export const STATION_BY_ID = Object.fromEntries(STATIONS.map((s) => [s.id, s]));
 export const KIT_BUILT: string = kit.built;
 export const KIT_BYTES = COURSES.reduce(
   (t, c) =>
-    t + (c.zip?.bytes ?? 0) + (c.requirements?.bytes ?? 0) + (c.prelim?.files ? c.prelim.files.ipynb.bytes + c.prelim.files.html.bytes : 0) + Object.values(c.extras).reduce((u, f) => u + (f?.bytes ?? 0), 0) +
-    c.stations.reduce((u, s) => u + (s.files ? s.files.ipynb.bytes + s.files.html.bytes : 0) + (s.practice.exercise?.bytes ?? 0) + (s.practice.solutions?.bytes ?? 0), 0),
+    t + (c.zip?.bytes ?? 0) + (c.requirements?.bytes ?? 0) + (c.prelim?.files ? c.prelim.files.ipynb.bytes + c.prelim.files.html.bytes : 0) + (c.prelim?.slides?.bytes ?? 0) + Object.values(c.extras).reduce((u, f) => u + (f?.bytes ?? 0), 0) +
+    c.stations.reduce((u, s) => u + (s.files ? s.files.ipynb.bytes + s.files.html.bytes : 0) + (s.slides?.bytes ?? 0) + (s.practice.exercise?.bytes ?? 0) + (s.practice.solutions?.bytes ?? 0), 0),
   0,
 );
 /** how many sessions are released for download; the site shows download wording only when this is above zero */
-export const RELEASED = STATIONS.filter((s) => s.files).length + COURSES.filter((c) => c.prelim?.files).length;
+export const RELEASED = STATIONS.filter((s) => s.files || s.slides).length + COURSES.filter((c) => c.prelim?.files || c.prelim?.slides).length;
 export const PRACTICE_RELEASED = COURSES.some((c) => Object.values(c.extras).some(Boolean)) || STATIONS.some((s) => s.practice.exercise || s.practice.solutions);
 export const SHOW_DOWNLOADS = RELEASED > 0 || PRACTICE_RELEASED;
 
