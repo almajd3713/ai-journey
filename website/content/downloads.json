@@ -113,7 +113,8 @@
   "cheat_sheet": false,
   "before_you_start": true,
   "slides": {
-   "before_you_start": true
+   "before_you_start": true,
+   "advanced-00": true
   }
  }
 }
