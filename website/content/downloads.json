@@ -4,7 +4,7 @@
   "zip": false,
   "sessions": {
    "basic-00": true,
-   "basic-01": false,
+   "basic-01": true,
    "basic-02": false,
    "basic-03": false,
    "basic-04": false,
@@ -54,14 +54,15 @@
   "before_you_start": true,
   "slides": {
    "before_you_start": true,
-   "basic-00": true
+   "basic-00": true,
+   "basic-01": true
   }
  },
  "advanced": {
   "zip": false,
   "sessions": {
    "advanced-00": true,
-   "advanced-01": false,
+   "advanced-01": true,
    "advanced-02": false,
    "advanced-03": false,
    "advanced-04": false,
@@ -114,7 +115,8 @@
   "before_you_start": true,
   "slides": {
    "before_you_start": true,
-   "advanced-00": true
+   "advanced-00": true,
+   "advanced-01": true
   }
  }
 }
