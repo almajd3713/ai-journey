@@ -133,7 +133,7 @@
    "takeaways": [],
    "run": "To run it yourself you need `numpy`, `pandas`, `matplotlib` and `scikit-learn`. The outputs are already saved in the notebook. It runs in a few seconds, and the numbers should match because the data comes from a fixed seed.",
    "notebook": "session_02_preprocessing_and_leakage.ipynb",
-   "bytes": 530356,
+   "bytes": 535715,
    "id": "basic-02",
    "code": "B02",
    "minutes": 60,

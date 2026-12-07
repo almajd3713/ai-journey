@@ -139,13 +139,13 @@
    ],
    "takeaways": [
     "A pre-norm block is $x' = x + \\operatorname{Attn}(\\operatorname{LN}(x))$ followed by $y = x' + \\operatorname{MLP}(\\operatorname{LN}(x'))$. We rebuilt GPT-2's twelve blocks and matched its logits to 6e-05.",
-    "Attention is the only place where tokens exchange information. The MLP holds two thirds of each block's parameters and works on each position alone.",
-    "Every sub-layer adds to a running total, the residual stream. The logit lens reads it after any block: for *The Eiffel Tower is in the city of*, the guess becomes a city at block 9 and the right city at block 11.",
-    "Without position information the block treats tokens as an unordered set (difference 2.4e-07 after shuffling). GPT-2 learns a position vector per slot, and newer models rotate queries and keys instead (RoPE), which makes the score depend on distance only."
+    "Attention is the only place where tokens exchange information. The MLP holds two thirds of each block's parameters and works on each position alone; it can be read as 3,072 keys and values.",
+    "Every sub-layer adds to a running total, the residual stream. The logit lens reads it after any block: for *The Eiffel Tower is in the city of*, the guess becomes a city at block 9 and the right city at block 11, and on four more prompts the answer surfaces between blocks 9 and 12. Leaving out one of blocks 2 to 11 costs at most 0.37 bits per token.",
+    "Without position information the block treats tokens as an unordered set (difference 2.4e-07 after shuffling), and ` dog` gets the same vector in *The dog bit the man* and *The man bit the dog*. GPT-2 learns a position vector per slot, and newer models rotate queries and keys instead (RoPE), which makes the score depend on distance only."
    ],
    "run": "To run it yourself you need `numpy`, `pandas`, `matplotlib`, `torch` and `transformers`, and the GPT-2 download from Session 0. The outputs are already saved in the notebook. It runs in about 30 seconds on a GPU or a laptop CPU. Numbers may differ in the last digit.",
    "notebook": "session_02_the_transformer_block.ipynb",
-   "bytes": 900467,
+   "bytes": 921851,
    "id": "advanced-02",
    "code": "A02",
    "minutes": 60,
